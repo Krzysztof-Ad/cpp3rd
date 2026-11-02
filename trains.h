@@ -74,7 +74,29 @@ inline constexpr WagonSeries STANDARD_SLEEPER{WagonType::SLEEPER};
 inline constexpr WagonSeries STANDARD_DINING{WagonType::DINING};
 
 // Wagon – klasa reprezentująca pojedynczy wagon o unikalnym numerze;
-class Wagon {};
+class Wagon {
+private:
+    using unique_id_t = size_t;
+
+    static unique_id_t last_id;
+
+    unique_id_t id;
+    WagonSeries wagon_series;
+
+public:
+    Wagon() : id(0), wagon_series(WagonType::SLEEPER) {}
+
+    Wagon(WagonSeries series) : id(++last_id), wagon_series(series) {}
+
+    Wagon(Wagon const &other) = default;
+
+    Wagon(Wagon &&other) noexcept
+        : id(other.id), wagon_series(other.wagon_series) {
+        other = Wagon();
+    }
+
+    Wagon &operator=(Wagon const &other) = default;
+};
 
 // Locomotive – klasa reprezentująca lokomotywę;
 class Locomotive {};
