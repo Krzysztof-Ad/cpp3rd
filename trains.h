@@ -10,17 +10,13 @@ enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
 inline std::ostream &operator<<(std::ostream &os, WagonType const &wagon_type) {
     switch (wagon_type) {
     case WagonType::FIRST_CLASS:
-        os << "1 klasa";
-        break;
+        return os << "1 klasa";
     case WagonType::SECOND_CLASS:
-        os << "2 klasa";
-        break;
+        return os << "2 klasa";
     case WagonType::SLEEPER:
-        os << "sypialny";
-        break;
+        return os << "sypialny";
     case WagonType::DINING:
-        os << "restauracyjny";
-        break;
+        return os << "restauracyjny";
     }
     return os;
 }
@@ -32,13 +28,11 @@ private:
     WagonType wagon_type;
     size_t available_seats;
 
-public:
     static constexpr size_t STANDARD_FIRST_CLASS_SIZE = 54;
     static constexpr size_t STANDARD_SECOND_CLASS_SIZE = 80;
     static constexpr size_t STANDARD_SLEEPER_SIZE = 30;
     static constexpr size_t STANDARD_DINING_SIZE = 32;
 
-private:
     static constexpr size_t standard_wagon_size(WagonType wagon_type) {
         switch (wagon_type) {
         case WagonType::FIRST_CLASS:
@@ -50,27 +44,21 @@ private:
         case WagonType::DINING:
             return STANDARD_DINING_SIZE;
         }
+        return 0;
     }
 
 public:
-    WagonType type() const { return wagon_type; }
-
-    size_t seats() const { return available_seats; }
-
-    bool operator==(WagonSeries const &other) const {
-        return wagon_type == other.wagon_type and
-               available_seats == other.available_seats;
-    }
-
-    bool operator!=(WagonSeries const &other) const {
-        return not((*this) == other);
-    }
-
-    constexpr WagonSeries(WagonType type, size_t seats)
+    explicit constexpr WagonSeries(WagonType type, size_t seats)
         : wagon_type(type), available_seats(seats) {}
 
     constexpr WagonSeries(WagonType type)
         : wagon_type(type), available_seats(standard_wagon_size(type)) {}
+
+    constexpr WagonType type() const { return wagon_type; }
+
+    constexpr size_t seats() const { return available_seats; }
+
+    constexpr bool operator==(WagonSeries const &) const = default;
 };
 
 inline std::ostream &operator<<(std::ostream &os,
@@ -80,14 +68,10 @@ inline std::ostream &operator<<(std::ostream &os,
     return os;
 }
 
-static inline constexpr WagonSeries STANDARD_FIRST_CLASS{
-    WagonType::FIRST_CLASS, WagonSeries::STANDARD_FIRST_CLASS_SIZE};
-static inline constexpr WagonSeries STANDARD_SECOND_CLASS{
-    WagonType::SECOND_CLASS, WagonSeries::STANDARD_SECOND_CLASS_SIZE};
-static inline constexpr WagonSeries STANDARD_SLEEPER{
-    WagonType::SLEEPER, WagonSeries::STANDARD_SLEEPER_SIZE};
-static inline constexpr WagonSeries STANDARD_DINING{
-    WagonType::DINING, WagonSeries::STANDARD_DINING_SIZE};
+inline constexpr WagonSeries STANDARD_FIRST_CLASS{WagonType::FIRST_CLASS};
+inline constexpr WagonSeries STANDARD_SECOND_CLASS{WagonType::SECOND_CLASS};
+inline constexpr WagonSeries STANDARD_SLEEPER{WagonType::SLEEPER};
+inline constexpr WagonSeries STANDARD_DINING{WagonType::DINING};
 
 // Wagon – klasa reprezentująca pojedynczy wagon o unikalnym numerze;
 class Wagon {};
