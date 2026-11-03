@@ -354,6 +354,32 @@ public:
     }
 };
 
+inline Depot &main_depot() {
+    static Depot depot;
+    static bool initialized = false;
+
+    if (!initialized) {
+        depot += Locomotive("EU07-001", 8);
+        depot += Locomotive("EP09-020", 12);
+
+        depot += Wagon(STANDARD_FIRST_CLASS);
+
+        depot += Wagon(STANDARD_SECOND_CLASS);
+        depot += Wagon(STANDARD_SECOND_CLASS);
+        depot += Wagon(STANDARD_SECOND_CLASS);
+        depot += Wagon(STANDARD_SECOND_CLASS);
+
+        depot += Wagon(STANDARD_SLEEPER);
+        depot += Wagon(STANDARD_SLEEPER);
+
+        depot += Wagon(STANDARD_DINING);
+
+        initialized = true;
+    }
+
+    return depot;
+}
+
 // Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
 // z taboru zajezdni.
 class Dispatcher {
