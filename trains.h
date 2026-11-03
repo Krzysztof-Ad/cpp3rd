@@ -74,16 +74,15 @@ inline constexpr WagonSeries STANDARD_DINING{WagonType::DINING};
 
 // Wagon – klasa reprezentująca pojedynczy wagon o unikalnym numerze;
 class Wagon {
-private:
+public:
     using unique_id_t = size_t;
 
-    constinit static unique_id_t last_id;
-    constinit static unique_id_t wagons_in_use;
+private:
+    constinit inline static unique_id_t last_id = 0;
+    constinit inline static unique_id_t wagons_in_use = 0;
 
     unique_id_t id;
     WagonSeries wagon_series;
-
-    bool empty() const { return id == 0; }
 
     void swap(Wagon &other) {
         std::swap(id, other.id);
@@ -94,45 +93,56 @@ public:
     Wagon() : id(0), wagon_series(WagonType::SLEEPER) {}
 
     ~Wagon() {
-        if (not empty()) {
+        if (*this) {
             wagons_in_use--;
         }
     }
 
-    Wagon(const WagonSeries &series) : id(++last_id), wagon_series(series) {
+    explicit Wagon(const WagonSeries &series)
+        : id(++last_id), wagon_series(series) {
         wagons_in_use++;
     }
 
     Wagon(const Wagon &other)
-        : id(other.empty() ? 0 : ++last_id), wagon_series(other.wagon_series) {
-        wagons_in_use++;
+        : id(other ? ++last_id : 0), wagon_series(other.wagon_series) {
+        if (*this) {
+            wagons_in_use++;
+        }
     }
 
-    Wagon(Wagon &&other) noexcept
-        : id(other.id), wagon_series(other.wagon_series) {
-        Wagon empty_wagon;
-        other.swap(empty_wagon);
-    }
+    Wagon(Wagon &&other) noexcept : Wagon() { swap(other); }
 
     Wagon &operator=(const Wagon &other) {
-        if (other.empty() or empty()) {
+        if (not other or not *this) {
             Wagon wagon(other);
             swap(wagon);
         }
         else {
             wagon_series = other.wagon_series;
         }
+
+        return *this;
     }
 
     Wagon &operator=(Wagon &&other) {
+        if (this == &other) {
+            return *this;
+        }
+
         Wagon empty_wagon; // empty_wagon will contain our data and be destroyed
         swap(empty_wagon); // this becomes empty
         swap(other);       // this becomes other, other becomes empty
+
+        return *this;
     }
 
     size_t number() const { return id; }
 
     WagonSeries series() const { return wagon_series; }
+
+    operator WagonSeries() const { return series(); }
+
+    explicit operator bool() const { return id != 0; }
 
     auto operator<=>(const Wagon &other) const { return id <=> other.id; }
 
@@ -144,7 +154,7 @@ public:
 
     friend inline std::ostream &operator<<(std::ostream &os,
                                            const Wagon &wagon) {
-        if (wagon.empty()) {
+        if (not wagon) {
             return os << "Wagon pusty";
         }
         return os << "Wagon nr " << wagon.number() << ' ' << wagon.series();
