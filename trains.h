@@ -2,6 +2,7 @@
 #define TRAINS_H 1
 
 #include <cstddef>
+#include <functional>
 #include <iterator>
 #include <list>
 #include <ostream>
@@ -233,9 +234,11 @@ public:
     Train() = default;
 
     explicit Train(Locomotive &&new_head,
-                   const std::initializer_list<const Wagon &> &wagon_list = {})
+                   std::initializer_list<std::reference_wrapper<const Wagon>>
+                       wagon_list = {})
         : head(std::move(new_head)) {
-        for (const Wagon &wagon : wagon_list) {
+
+        for (auto wagon : wagon_list) {
             (*this) += wagon;
         }
     }
