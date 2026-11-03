@@ -303,6 +303,41 @@ class Depot {};
 
 // Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
 // z taboru zajezdni.
-class Dispatcher {};
+class Dispatcher {
+private:
+    Depot &depot = main_depot();
+public:
+    Dispatcher() = default;
+
+    explicit Dispatcher(Depot &depot) : depot(depot) {}
+
+    Dispatcher(const Dispatcher &other) = default;
+    Dispatcher &operator=(const Dispatcher &other) = delete;
+
+    const Depot &yard () const {
+        return depot;
+    }
+
+    Train assemble(WagonSeries series, size_t num_wagons) {
+        Locomotive locomotive = depot.release_locomotive();
+        if (not locomotive) {
+            return Train{};
+        }
+
+        Train train = Train(std::move(locomotive));
+
+        while (train.size() < num_wagons && train.size() < train.capacity()) {
+            Wagon wagon = depot.release_wagon(series);
+
+            if (not wagon) {
+                break;
+            }
+
+            train += std::move(wagon);
+        }
+
+        return train;
+    }
+};
 
 #endif
