@@ -2,8 +2,11 @@
 #define TRAINS_H 1
 
 #include <cstddef>
+#include <iterator>
+#include <list>
 #include <ostream>
-#include <string_view>
+#include <string>
+#include <utility>
 
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
@@ -214,7 +217,83 @@ inline std::ostream &operator<<(std::ostream &os,
 
 // Train – klasa reprezentująca skład pociągu, czyli lokomotywę z
 // doczepionymi wagonami;
-class Train {};
+class Train {
+private:
+    Locomotive head;
+    std::list<Wagon> wagons;
+
+    size_t total_seats;
+
+    void swap(Train &other) {
+        std::swap(head, other.head);
+        std::swap(wagons, other.wagons);
+    }
+
+public:
+    Train() = default;
+
+    explicit Train(Locomotive &&new_head,
+                   const std::initializer_list<const Wagon &> &wagon_list = {})
+        : head(std::move(new_head)) {
+        for (const Wagon &wagon : wagon_list) {
+            (*this) += wagon;
+        }
+    }
+
+    Train(Train &&other) noexcept : Train() { swap(other); }
+
+    Train &operator=(Train &&other) noexcept {
+        if (this == &other) {
+            return *this;
+        }
+
+        Train empty_train;
+        swap(empty_train);
+        swap(other);
+
+        return *this;
+    }
+
+    void operator+=(const Wagon &wagon) {
+        if (wagon and size() < capacity()) {
+            wagons.emplace_back(wagon);
+            total_seats += wagon.series().seats();
+        }
+    }
+
+    void operator+=(Wagon &&wagon) {
+        if (wagon and size() < capacity()) {
+            wagons.emplace_back(std::move(wagon));
+            total_seats += wagon.series().seats();
+        }
+    }
+
+    const Wagon &operator[](size_t index) const {
+        auto it = wagons.begin();
+        std::advance(it, index);
+
+        return *it;
+    }
+
+    size_t size() const { return wagons.size(); }
+
+    size_t capacity() const { return head.max_wagons(); };
+
+    size_t seats() const { return total_seats; };
+
+    const Locomotive &locomotive() const { return head; }
+
+    explicit operator bool() const { return static_cast<bool>(head); }
+
+    friend inline std::ostream &operator<<(std::ostream &os,
+                                           const Train &train) {
+        os << "Skład: " << train.locomotive() << '\n';
+        for (auto &wagon : train.wagons) {
+            os << '\t' << wagon << '\n';
+        }
+        return os;
+    }
+};
 
 // Depot – klasa reprezentująca zajezdnię;
 class Depot {};
