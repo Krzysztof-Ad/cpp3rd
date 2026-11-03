@@ -164,7 +164,7 @@ inline std::ostream &operator<<(std::ostream &os, const Wagon &wagon) {
 // Locomotive – klasa reprezentująca lokomotywę;
 class Locomotive {
 private:
-    std::string_view name;
+    std::string name;
     size_t capacity;
 
     void swap(Locomotive &other) {
@@ -175,16 +175,16 @@ private:
 public:
     Locomotive() : name(), capacity() {}
 
-    explicit Locomotive(std::string_view name, size_t capacity)
-        : name(name), capacity(capacity) {
+    explicit Locomotive(const std::string &designation, size_t max_wagons)
+        : name(designation), capacity(max_wagons) {
         if (name.empty()) {
             name = "?";
         }
     }
 
-    Locomotive(Locomotive &&other) : Locomotive() { swap(other); }
+    Locomotive(Locomotive &&other) noexcept : Locomotive() { swap(other); }
 
-    Locomotive &operator=(Locomotive &&other) {
+    Locomotive &operator=(Locomotive &&other) noexcept {
         if (this == &other) {
             return *this;
         }
@@ -192,13 +192,15 @@ public:
         Locomotive empty_locomotive;
         swap(empty_locomotive);
         swap(other);
+
+        return *this;
     }
 
     std::string_view designation() const { return name; }
 
     size_t max_wagons() const { return capacity; }
 
-    explicit operator bool() const { return not name.empty() and capacity; }
+    explicit operator bool() const { return not name.empty(); }
 };
 
 inline std::ostream &operator<<(std::ostream &os,
