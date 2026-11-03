@@ -299,7 +299,27 @@ public:
 };
 
 // Depot – klasa reprezentująca zajezdnię;
-class Depot {};
+class Depot {
+private:
+    std::list<Wagon> wagon_list;
+    std::list<Locomotive> locomotive_list;
+public:
+    Depot() = default;
+
+    Depot(const Depot &other) = delete;
+    Depot &operator=(const Depot &other) = delete;
+
+    size_t wagons() const { return wagon_list.size(); }
+    size_t locomotives() const { return locomotive_list.size(); }
+
+    size_t wagons(WagonSeries series) const {
+        size_t series_count = 0;
+        for (const auto &wagon : wagon_list) {
+            if (wagon.series() == series) { series_count++; }
+        }
+        return series_count;
+    }
+};
 
 // Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
 // z taboru zajezdni.
