@@ -3,7 +3,7 @@
 
 #include <cstddef>
 #include <ostream>
-#include <string.h>
+#include <string_view>
 
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
@@ -152,18 +152,63 @@ public:
     static inline size_t in_service() { return wagons_in_use; }
 
     static inline size_t ever_built() { return last_id; }
-
-    friend inline std::ostream &operator<<(std::ostream &os,
-                                           const Wagon &wagon) {
-        if (not wagon) {
-            return os << "Wagon pusty";
-        }
-        return os << "Wagon nr " << wagon.number() << ' ' << wagon.series();
-    }
 };
 
+inline std::ostream &operator<<(std::ostream &os, const Wagon &wagon) {
+    if (not wagon) {
+        return os << "Wagon pusty";
+    }
+    return os << "Wagon nr " << wagon.number() << ' ' << wagon.series();
+}
+
 // Locomotive – klasa reprezentująca lokomotywę;
-class Locomotive {};
+class Locomotive {
+private:
+    std::string_view name;
+    size_t capacity;
+
+    void swap(Locomotive &other) {
+        std::swap(name, other.name);
+        std::swap(capacity, other.capacity);
+    }
+
+public:
+    Locomotive() : name(), capacity() {}
+
+    explicit Locomotive(std::string_view name, size_t capacity)
+        : name(name), capacity(capacity) {
+        if (name.empty()) {
+            name = "?";
+        }
+    }
+
+    Locomotive(Locomotive &&other) : Locomotive() { swap(other); }
+
+    Locomotive &operator=(Locomotive &&other) {
+        if (this == &other) {
+            return *this;
+        }
+
+        Locomotive empty_locomotive;
+        swap(empty_locomotive);
+        swap(other);
+    }
+
+    std::string_view designation() const { return name; }
+
+    size_t max_wagons() const { return capacity; }
+
+    explicit operator bool() const { return not name.empty() and capacity; }
+};
+
+inline std::ostream &operator<<(std::ostream &os,
+                                const Locomotive &locomotive) {
+    if (not locomotive) {
+        return os << "brak lokomotywy";
+    }
+    return os << locomotive.designation()
+              << " (uciąg: " << locomotive.max_wagons() << ")";
+}
 
 // Train – klasa reprezentująca skład pociągu, czyli lokomotywę z
 // doczepionymi wagonami;
