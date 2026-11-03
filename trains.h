@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <ostream>
+#include <string.h>
 
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
@@ -124,7 +125,7 @@ public:
         return *this;
     }
 
-    Wagon &operator=(Wagon &&other) {
+    Wagon &operator=(Wagon &&other) noexcept {
         if (this == &other) {
             return *this;
         }
@@ -136,7 +137,7 @@ public:
         return *this;
     }
 
-    size_t number() const { return id; }
+    unique_id_t number() const { return id; }
 
     WagonSeries series() const { return wagon_series; }
 
