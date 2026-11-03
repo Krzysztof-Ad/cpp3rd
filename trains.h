@@ -7,7 +7,7 @@
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
 
-inline std::ostream &operator<<(std::ostream &os, WagonType const &wagon_type) {
+inline std::ostream &operator<<(std::ostream &os, const WagonType &wagon_type) {
     switch (wagon_type) {
     case WagonType::FIRST_CLASS:
         return os << "1 klasa";
@@ -58,14 +58,13 @@ public:
 
     constexpr size_t seats() const { return available_seats; }
 
-    constexpr bool operator==(WagonSeries const &) const = default;
+    constexpr bool operator==(const WagonSeries &) const = default;
 };
 
 inline std::ostream &operator<<(std::ostream &os,
-                                WagonSeries const &wagon_series) {
-    os << "[" << wagon_series.type() << ", miejsca: " << wagon_series.seats()
-       << "]";
-    return os;
+                                const WagonSeries &wagon_series) {
+    return os << "[" << wagon_series.type()
+              << ", miejsca: " << wagon_series.seats() << "]";
 }
 
 inline constexpr WagonSeries STANDARD_FIRST_CLASS{WagonType::FIRST_CLASS};
@@ -78,24 +77,78 @@ class Wagon {
 private:
     using unique_id_t = size_t;
 
-    static unique_id_t last_id;
+    constinit static unique_id_t last_id;
+    constinit static unique_id_t wagons_in_use;
 
     unique_id_t id;
     WagonSeries wagon_series;
 
+    bool empty() const { return id == 0; }
+
+    void swap(Wagon &other) {
+        std::swap(id, other.id);
+        std::swap(wagon_series, other.wagon_series);
+    }
+
 public:
     Wagon() : id(0), wagon_series(WagonType::SLEEPER) {}
 
-    Wagon(WagonSeries series) : id(++last_id), wagon_series(series) {}
+    ~Wagon() {
+        if (not empty()) {
+            wagons_in_use--;
+        }
+    }
 
-    Wagon(Wagon const &other) = default;
+    Wagon(const WagonSeries &series) : id(++last_id), wagon_series(series) {
+        wagons_in_use++;
+    }
+
+    Wagon(const Wagon &other)
+        : id(other.empty() ? 0 : ++last_id), wagon_series(other.wagon_series) {
+        wagons_in_use++;
+    }
 
     Wagon(Wagon &&other) noexcept
         : id(other.id), wagon_series(other.wagon_series) {
-        other = Wagon();
+        Wagon empty_wagon;
+        other.swap(empty_wagon);
     }
 
-    Wagon &operator=(Wagon const &other) = default;
+    Wagon &operator=(const Wagon &other) {
+        if (other.empty() or empty()) {
+            Wagon wagon(other);
+            swap(wagon);
+        }
+        else {
+            wagon_series = other.wagon_series;
+        }
+    }
+
+    Wagon &operator=(Wagon &&other) {
+        Wagon empty_wagon; // empty_wagon will contain our data and be destroyed
+        swap(empty_wagon); // this becomes empty
+        swap(other);       // this becomes other, other becomes empty
+    }
+
+    size_t number() const { return id; }
+
+    WagonSeries series() const { return wagon_series; }
+
+    auto operator<=>(const Wagon &other) const { return id <=> other.id; }
+
+    bool operator==(const Wagon &other) const { return id == other.id; }
+
+    static inline size_t in_service() { return wagons_in_use; }
+
+    static inline size_t ever_built() { return last_id; }
+
+    friend inline std::ostream &operator<<(std::ostream &os,
+                                           const Wagon &wagon) {
+        if (wagon.empty()) {
+            return os << "Wagon pusty";
+        }
+        return os << "Wagon nr " << wagon.number() << ' ' << wagon.series();
+    }
 };
 
 // Locomotive – klasa reprezentująca lokomotywę;
