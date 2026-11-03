@@ -319,6 +319,16 @@ public:
         }
         return series_count;
     }
+
+    Depot &operator+=(Wagon &&wagon) {
+        if (wagon) { wagon_list.emplace_back(std::move(wagon)); }
+        return *this;
+    }
+
+    Depot &operator+=(Locomotive &&locomotive) {
+        if (locomotive) { locomotive_list.emplace_back(std::move(locomotive)); }
+        return *this;
+    }
 };
 
 // Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
