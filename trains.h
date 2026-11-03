@@ -329,6 +329,29 @@ public:
         if (locomotive) { locomotive_list.emplace_back(std::move(locomotive)); }
         return *this;
     }
+
+    Locomotive release_locomotive() {
+        if (locomotive_list.empty()) { return Locomotive{}; }
+
+        Locomotive locomotive = std::move(locomotive_list.front());
+        locomotive_list.pop_front();
+
+        return locomotive;
+    }
+
+    Wagon release_wagon(WagonSeries series) {
+        auto it = wagon_list.begin();
+        while (it != wagon_list.end()) {
+            if (it->series() == series) {
+                Wagon wagon = std::move(*it);
+                wagon_list.erase(it);
+                return wagon;
+            }
+            ++it;
+        }
+
+        return Wagon{};
+    }
 };
 
 // Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
