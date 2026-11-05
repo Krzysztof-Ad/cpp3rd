@@ -295,9 +295,9 @@ public:
 
     friend inline std::ostream &operator<<(std::ostream &os,
                                            const Train &train) {
-        os << "Skład: " << train.locomotive() << '\n';
+        os << "Skład: " << train.locomotive();
         for (auto &wagon : train.wagons) {
-            os << '\t' << wagon << '\n';
+            os << '\n' << '\t' << wagon;
         }
         return os;
     }
