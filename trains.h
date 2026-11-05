@@ -8,6 +8,7 @@
 #include <ostream>
 #include <string>
 #include <utility>
+#include <initializer_list>
 
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
@@ -235,11 +236,10 @@ public:
     Train() = default;
 
     explicit Train(Locomotive &&new_head,
-                   std::initializer_list<std::reference_wrapper<const Wagon>>
-                       wagon_list = {})
+                   std::initializer_list<Wagon> wagon_list = {})
         : head(std::move(new_head)) {
 
-        for (auto wagon : wagon_list) {
+        for (const auto &wagon : wagon_list) {
             (*this) += wagon;
         }
     }
