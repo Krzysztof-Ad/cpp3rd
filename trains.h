@@ -223,11 +223,12 @@ private:
     Locomotive head;
     std::list<Wagon> wagons;
 
-    size_t total_seats;
+    size_t total_seats = 0;
 
     void swap(Train &other) {
         std::swap(head, other.head);
         std::swap(wagons, other.wagons);
+        std::swap(total_seats, other.total_seats);
     }
 
 public:
@@ -257,18 +258,22 @@ public:
         return *this;
     }
 
-    void operator+=(const Wagon &wagon) {
+    Train &operator+=(const Wagon &wagon) {
         if (wagon and size() < capacity()) {
+            const size_t t_seats = wagon.series().seats();
             wagons.emplace_back(wagon);
-            total_seats += wagon.series().seats();
+            total_seats += t_seats;
         }
+        return *this;
     }
 
-    void operator+=(Wagon &&wagon) {
+    Train &operator+=(Wagon &&wagon) {
         if (wagon and size() < capacity()) {
+            const size_t t_seats = wagon.series().seats();
             wagons.emplace_back(std::move(wagon));
-            total_seats += wagon.series().seats();
+            total_seats += t_seats;
         }
+        return *this;
     }
 
     const Wagon &operator[](size_t index) const {
