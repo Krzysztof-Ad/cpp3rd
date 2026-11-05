@@ -2,13 +2,14 @@
 #define TRAINS_H 1
 
 #include <cstddef>
-#include <functional>
 #include <iterator>
 #include <list>
 #include <ostream>
 #include <string>
 #include <utility>
 #include <initializer_list>
+#include <compare>
+#include <string_view>
 
 // WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
@@ -90,7 +91,7 @@ private:
     unique_id_t id;
     WagonSeries wagon_series;
 
-    void swap(Wagon &other) {
+    void swap(Wagon &other) noexcept {
         std::swap(id, other.id);
         std::swap(wagon_series, other.wagon_series);
     }
@@ -172,7 +173,7 @@ private:
     std::string name;
     size_t capacity;
 
-    void swap(Locomotive &other) {
+    void swap(Locomotive &other) noexcept {
         std::swap(name, other.name);
         std::swap(capacity, other.capacity);
     }
@@ -180,8 +181,8 @@ private:
 public:
     Locomotive() : name(), capacity() {}
 
-    explicit Locomotive(const std::string &designation, size_t max_wagons)
-        : name(designation), capacity(max_wagons) {
+    explicit Locomotive(std::string designation, const size_t max_wagons)
+        : name(std::move(designation)), capacity(max_wagons) {
         if (name.empty()) {
             name = "?";
         }
@@ -226,7 +227,7 @@ private:
 
     size_t total_seats = 0;
 
-    void swap(Train &other) {
+    void swap(Train &other) noexcept {
         std::swap(head, other.head);
         std::swap(wagons, other.wagons);
         std::swap(total_seats, other.total_seats);
@@ -402,13 +403,13 @@ public:
         return depot;
     }
 
-    Train assemble(WagonSeries series, size_t num_wagons) {
+    Train assemble(const WagonSeries series, const size_t num_wagons) const {
         Locomotive locomotive = depot.release_locomotive();
         if (not locomotive) {
             return Train{};
         }
 
-        Train train = Train(std::move(locomotive));
+        auto train = Train(std::move(locomotive));
 
         while (train.size() < num_wagons && train.size() < train.capacity()) {
             Wagon wagon = depot.release_wagon(series);
