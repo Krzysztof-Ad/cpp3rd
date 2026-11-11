@@ -1,15 +1,15 @@
 #ifndef TRAINS_H
 #define TRAINS_H 1
 
+#include <compare>
 #include <cstddef>
+#include <initializer_list>
 #include <iterator>
 #include <list>
 #include <ostream>
 #include <string>
-#include <utility>
-#include <initializer_list>
-#include <compare>
 #include <string_view>
+#include <utility>
 
 // WagonType - enum type describing wagon type
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
