@@ -11,7 +11,7 @@
 #include <compare>
 #include <string_view>
 
-// WagonType – typ wyliczeniowy opisujący rodzaj wagonu;
+// WagonType - enum type describing wagon type
 enum class WagonType { FIRST_CLASS, SECOND_CLASS, SLEEPER, DINING };
 
 inline std::ostream &operator<<(std::ostream &os, const WagonType &wagon_type) {
@@ -28,8 +28,8 @@ inline std::ostream &operator<<(std::ostream &os, const WagonType &wagon_type) {
     return os;
 }
 
-// WagonSeries – klasa reprezentująca serię wagonów, czyli ich typ i liczbę
-// miejsc;
+// WagonSeries - class representing wagon series,
+// their type and available seats
 class WagonSeries {
 private:
     WagonType wagon_type;
@@ -79,7 +79,7 @@ inline constexpr WagonSeries STANDARD_SECOND_CLASS{WagonType::SECOND_CLASS};
 inline constexpr WagonSeries STANDARD_SLEEPER{WagonType::SLEEPER};
 inline constexpr WagonSeries STANDARD_DINING{WagonType::DINING};
 
-// Wagon – klasa reprezentująca pojedynczy wagon o unikalnym numerze;
+// Wagon - class representing single wagon with unique id
 class Wagon {
 public:
     using unique_id_t = size_t;
@@ -120,6 +120,8 @@ public:
     Wagon(Wagon &&other) noexcept : Wagon() { swap(other); }
 
     Wagon &operator=(const Wagon &other) {
+        // Copying into an empty wagon creates a new wagon with a new ID;
+        // Copying into an existing wagon preserves its ID
         if (not other or not *this) {
             Wagon wagon(other);
             swap(wagon);
@@ -136,9 +138,11 @@ public:
             return *this;
         }
 
-        Wagon empty_wagon; // empty_wagon will contain our data and be destroyed
-        swap(empty_wagon); // this becomes empty
-        swap(other);       // this becomes other, other becomes empty
+        // Temporary wagon takes ownership of the old wagon ensuring
+        // its destruction correctly updates number of wagons in service
+        Wagon empty_wagon;
+        swap(empty_wagon);
+        swap(other);
 
         return *this;
     }
@@ -167,7 +171,7 @@ inline std::ostream &operator<<(std::ostream &os, const Wagon &wagon) {
     return os << "Wagon nr " << wagon.number() << ' ' << wagon.series();
 }
 
-// Locomotive – klasa reprezentująca lokomotywę;
+// Locomotive - class representing a locomotive
 class Locomotive {
 private:
     std::string name;
@@ -218,8 +222,8 @@ inline std::ostream &operator<<(std::ostream &os,
               << " (uciąg: " << locomotive.max_wagons() << ")";
 }
 
-// Train – klasa reprezentująca skład pociągu, czyli lokomotywę z
-// doczepionymi wagonami;
+// Train - class representing train - a locomotive with
+// attached wagons
 class Train {
 private:
     Locomotive head;
@@ -240,6 +244,8 @@ public:
                    std::initializer_list<Wagon> wagon_list = {})
         : head(std::move(new_head)) {
 
+        // Initializer list elements are const so wagons must be copied;
+        // Empty wagons and wagons exceeding capacity are skipped
         for (const auto &wagon : wagon_list) {
             (*this) += wagon;
         }
@@ -304,7 +310,7 @@ public:
     }
 };
 
-// Depot – klasa reprezentująca zajezdnię;
+// Depot - class representing a depot
 class Depot {
 private:
     std::list<Wagon> wagon_list;
@@ -347,6 +353,8 @@ public:
 
     Wagon release_wagon(WagonSeries series) {
         auto it = wagon_list.begin();
+        // Release the earliest matching wagon while preserving the order
+        // of all remaining wagons
         while (it != wagon_list.end()) {
             if (it->series() == series) {
                 Wagon wagon = std::move(*it);
@@ -360,6 +368,7 @@ public:
     }
 };
 
+// Returns the shared depot initialized on the first use
 inline Depot &main_depot() {
     static Depot depot;
     static bool initialized = false;
@@ -386,8 +395,8 @@ inline Depot &main_depot() {
     return depot;
 }
 
-// Dispatcher – klasa reprezentująca dyżurnego ruchu, który zestawia składy
-// z taboru zajezdni.
+// Dispatcher - class representing a dispatcher, who
+// assembles trains from a depot
 class Dispatcher {
 private:
     Depot &depot = main_depot();
