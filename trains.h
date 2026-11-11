@@ -292,9 +292,9 @@ public:
 
     size_t size() const { return wagons.size(); }
 
-    size_t capacity() const { return head.max_wagons(); };
+    size_t capacity() const { return head.max_wagons(); }
 
-    size_t seats() const { return total_seats; };
+    size_t seats() const { return total_seats; }
 
     const Locomotive &locomotive() const { return head; }
 
@@ -333,17 +333,23 @@ public:
     }
 
     Depot &operator+=(Wagon &&wagon) {
-        if (wagon) { wagon_list.emplace_back(std::move(wagon)); }
+        if (wagon) {
+            wagon_list.emplace_back(std::move(wagon));
+        }
         return *this;
     }
 
     Depot &operator+=(Locomotive &&locomotive) {
-        if (locomotive) { locomotive_list.emplace_back(std::move(locomotive)); }
+        if (locomotive) {
+            locomotive_list.emplace_back(std::move(locomotive));
+        }
         return *this;
     }
 
     Locomotive release_locomotive() {
-        if (locomotive_list.empty()) { return Locomotive{}; }
+        if (locomotive_list.empty()) {
+            return Locomotive{};
+        }
 
         Locomotive locomotive = std::move(locomotive_list.front());
         locomotive_list.pop_front();
@@ -408,7 +414,7 @@ public:
     Dispatcher(const Dispatcher &other) = default;
     Dispatcher &operator=(const Dispatcher &other) = delete;
 
-    const Depot &yard () const {
+    const Depot &yard() const {
         return depot;
     }
 
