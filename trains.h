@@ -267,18 +267,18 @@ public:
 
     Train &operator+=(const Wagon &wagon) {
         if (wagon and size() < capacity()) {
-            const size_t t_seats = wagon.series().seats();
+            const size_t wagon_seats = wagon.series().seats();
             wagons.emplace_back(wagon);
-            total_seats += t_seats;
+            total_seats += wagon_seats;
         }
         return *this;
     }
 
     Train &operator+=(Wagon &&wagon) {
         if (wagon and size() < capacity()) {
-            const size_t t_seats = wagon.series().seats();
+            const size_t wagon_seats = wagon.series().seats();
             wagons.emplace_back(std::move(wagon));
-            total_seats += t_seats;
+            total_seats += wagon_seats;
         }
         return *this;
     }
