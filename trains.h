@@ -1,7 +1,6 @@
 #ifndef TRAINS_H
 #define TRAINS_H 1
 
-#include <compare>
 #include <cstddef>
 #include <initializer_list>
 #include <iterator>
