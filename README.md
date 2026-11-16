@@ -1,4 +1,4 @@
-# cpp2nd
+# cpp3rd
 
 ## Goal
 In this repo we create a solution for third project from university c++ classes.
